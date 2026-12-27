@@ -262,169 +262,159 @@ def generate_invoice_pdf(data):
     c.setFont("Helvetica-Bold", 8)
     c.drawString(left + 8, row_words_y - 40, "A/c. No. 10197087084   IFSC : SBIN0005717")
 
-    tax_rows = [
+   tax_rows = [
         ("Total Value of Supply of Goods Before GST", f"{data['subtotal']:,.2f}", False),
         (f"SGST @ {data['sgst_rate']:g}%", f"{data['sgst_amt']:,.2f}", False),
         (f"CGST @ {data['cgst_rate']:g}%", f"{data['cgst_amt']:,.2f}", False),
         (f"IGST @ {data['igst_rate']:g}%", f"{data['igst_amt']:,.2f}", False),
         ("Tax Payable on Reverse Charge if Any", data["reverse_charge"], False),
         ("Other Charges if Any", f"{data['other_charges']:,.2f}", False),
-      ("Grand Total of Invoice", f"{data['grand_total']:,.2f}", True),
-]
-r_step = summary_h / len(tax_rows)
-val_col_x = col_amt
-c.line(val_col_x, y_curr, val_col_x, y_curr - summary_h)
-for i, (label, val_str, is_bold) in enumerate(tax_rows):
-ry_top = y_curr - (i * r_step)
-ry_bot = ry_top - r_step
-if i > 0:
-c.line(split_x, ry_top, right, ry_top)
-if is_bold:
-c.setFillColor(LIGHT_BG)
-c.rect(split_x, ry_bot, right - split_x, r_step, fill=1, stroke=1)
-c.line(val_col_x, ry_top, val_col_x, ry_bot)
-c.setFillColor(NAVY_BLUE)
-c.setFont("Helvetica-Bold", 8.2 if is_bold else 7.6)
-c.drawString(split_x + 6, ry_bot + 5.5, label)
-c.setFillColor(TEXT_DARK)
-c.setFont("Helvetica-Bold" if is_bold else "Helvetica", 8.5 if is_bold else 8.2)
-c.drawRightString(right - 6, ry_bot + 5.5, val_str)
-# --- 6. FOOTER & SIGNATURE ---
-y_curr -= summary_h
-footer_h = y_curr - bottom
-c.rect(left, bottom, box_w, footer_h)
-c.setFillColor(NAVY_BLUE)
-c.setFont("Helvetica-Bold", 8)
-c.drawString(left + 8, y_curr - 14, "E.&O.E.")
-c.setFont("Helvetica", 7.8)
-c.drawString(left + 8, y_curr - 26, "Goods once sold will not be taken back or exchanged.")
-c.drawString(left + 8, y_curr - 37, "Subject to Agra Jurisdiction only.")
-c.setFillColor(RED_ACCENT)
-c.setFont("Helvetica-Bold", 9)
-c.drawRightString(right - 10, y_curr - 15, "For SHYAMJEE REFRIGERATION")
-c.setFillColor(NAVY_BLUE)
-c.setFont("Helvetica-Bold", 8.5)
-c.drawRightString(right - 10, bottom + 10, "Auth. Signatory")
-c.showPage()
-c.save()
-buffer.seek(0)
-return buffer
+        ("Grand Total of Invoice", f"{data['grand_total']:,.2f}", True),
+    ]
 
---- STREAMLIT USER INTERFACE ---
+    r_step = summary_h / len(tax_rows)
+    val_col_x = col_amt
+    c.line(val_col_x, y_curr, val_col_x, y_curr - summary_h)
+
+    for i, (label, val_str, is_bold) in enumerate(tax_rows):
+        ry_top = y_curr - (i * r_step)
+        ry_bot = ry_top - r_step
+        if i > 0:
+            c.line(split_x, ry_top, right, ry_top)
+        if is_bold:
+            c.setFillColor(LIGHT_BG)
+            c.rect(split_x, ry_bot, right - split_x, r_step, fill=1, stroke=1)
+            c.line(val_col_x, ry_top, val_col_x, ry_bot)
+        c.setFillColor(NAVY_BLUE)
+        c.setFont("Helvetica-Bold", 8.2 if is_bold else 7.6)
+        c.drawString(split_x + 6, ry_bot + 5.5, label)
+        c.setFillColor(TEXT_DARK)
+        c.setFont("Helvetica-Bold" if is_bold else "Helvetica", 8.5 if is_bold else 8.2)
+        c.drawRightString(right - 6, ry_bot + 5.5, val_str)
+
+    # 6. FOOTER & SIGNATURE
+    y_curr -= summary_h
+    footer_h = y_curr - bottom
+    c.rect(left, bottom, box_w, footer_h)
+
+    c.setFillColor(NAVY_BLUE)
+    c.setFont("Helvetica-Bold", 8)
+    c.drawString(left + 8, y_curr - 14, "E.&O.E.")
+    c.setFont("Helvetica", 7.8)
+    c.drawString(left + 8, y_curr - 26, "Goods once sold will not be taken back or exchanged.")
+    c.drawString(left + 8, y_curr - 37, "Subject to Agra Jurisdiction only.")
+
+    c.setFillColor(RED_ACCENT)
+    c.setFont("Helvetica-Bold", 9)
+    c.drawRightString(right - 10, y_curr - 15, "For SHYAMJEE REFRIGERATION")
+
+    c.setFillColor(NAVY_BLUE)
+    c.setFont("Helvetica-Bold", 8.5)
+    c.drawRightString(right - 10, bottom + 10, "Auth. Signatory")
+
+    c.showPage()
+    c.save()
+    buffer.seek(0)
+    return buffer
 
 st.set_page_config(page_title="Shyamjee Refrigeration - Tax Invoice", layout="wide")
 st.title("Shyamjee Refrigeration — Digital Tax Invoice")
+
 with st.expander("1. Invoice & Transport Details", expanded=True):
-c1, c2, c3 = st.columns(3)
-with c1:
-invoice_no = st.text_input("Invoice No. (Enter manually or leave blank)", value="", placeholder="e.g., 116")
-invoice_date = st.text_input("Invoice Date", value=date.today().strftime("%d-%m-%Y"))
-with c2:
-transport_name = st.text_input("Transport Name", value="")
-vehicle_no = st.text_input("Vehicle No.", value="")
-with c3:
-gr_no = st.text_input("G.R. No.", value="")
-transport_date = st.text_input("Transport Date", value="")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        invoice_no = st.text_input("Invoice No. (Enter manually or leave blank)", value="", placeholder="e.g., 116")
+        invoice_date = st.text_input("Invoice Date", value=date.today().strftime("%d-%m-%Y"))
+    with c2:
+        transport_name = st.text_input("Transport Name", value="")
+        vehicle_no = st.text_input("Vehicle No.", value="")
+    with c3:
+        gr_no = st.text_input("G.R. No.", value="")
+        transport_date = st.text_input("Transport Date", value="")
+
 with st.expander("2. Purchaser & Delivery Details", expanded=True):
-col_bill, col_ship = st.columns(2)
-with col_bill:
-st.subheader("Details of Recipient (Purchaser)")
-bill_name = st.text_input("Purchaser Name")
-bill_address = st.text_input("Purchaser Address")
-b1, b2 = st.columns(2)
-bill_state = b1.text_input("Purchaser State", value="Uttar Pradesh")
-bill_state_code = b2.text_input("Purchaser State Code", value="09")
-bill_gstin = st.text_input("Purchaser GSTIN/UIN")
-with col_ship:
-st.subheader("Delivery Place of Supply of Goods")
-same_as_bill = st.checkbox("Same as Purchaser Details", value=True)
-if same_as_bill:
-ship_name, ship_address, ship_state, ship_state_code, ship_gstin = (
-bill_name, bill_address, bill_state, bill_state_code, bill_gstin
-)
-st.info("Using Purchaser details for Delivery Place.")
-else:
-ship_name = st.text_input("Delivery Name")
-ship_address = st.text_input("Delivery Address")
-s1, s2 = st.columns(2)
-ship_state = s1.text_input("Delivery State", value="Uttar Pradesh")
-ship_state_code = s2.text_input("Delivery State Code", value="09")
-ship_gstin = st.text_input("Delivery GSTIN/UIN")
+    col_bill, col_ship = st.columns(2)
+    with col_bill:
+        st.subheader("Details of Recipient (Purchaser)")
+        bill_name = st.text_input("Purchaser Name")
+        bill_address = st.text_input("Purchaser Address")
+        b1, b2 = st.columns(2)
+        bill_state = b1.text_input("Purchaser State", value="Uttar Pradesh")
+        bill_state_code = b2.text_input("Purchaser State Code", value="09")
+        bill_gstin = st.text_input("Purchaser GSTIN/UIN")
+    with col_ship:
+        st.subheader("Delivery Place of Supply of Goods")
+        same_as_bill = st.checkbox("Same as Purchaser Details", value=True)
+        if same_as_bill:
+            ship_name, ship_address, ship_state, ship_state_code, ship_gstin = bill_name, bill_address, bill_state, bill_state_code, bill_gstin
+            st.info("Using Purchaser details for Delivery Place.")
+        else:
+            ship_name = st.text_input("Delivery Name")
+            ship_address = st.text_input("Delivery Address")
+            s1, s2 = st.columns(2)
+            ship_state = s1.text_input("Delivery State", value="Uttar Pradesh")
+            ship_state_code = s2.text_input("Delivery State Code", value="09")
+            ship_gstin = st.text_input("Delivery GSTIN/UIN")
+
 with st.expander("3. Goods / Spare Parts Items", expanded=True):
-if "inv_items" not in st.session_state:
-st.session_state.inv_items = [{"desc": "", "hsn": "", "qty": 1.0, "rate": 0.0}]
-for i, item in enumerate(st.session_state.inv_items):
-ic1, ic2, ic3, ic4, ic5 = st.columns([4, 1.5, 1.2, 1.5, 0.6])
-item["desc"] = ic1.text_input(f"Description #{i+1}", value=item["desc"], key=f"desc_{i}")
-item["hsn"] = ic2.text_input("HSN Code", value=item["hsn"], key=f"hsn_{i}")
-item["qty"] = ic3.number_input("Qty.", min_value=0.0, value=float(item["qty"]), step=1.0, key=f"qty_{i}")
-item["rate"] = ic4.number_input("Rate", min_value=0.0, value=float(item["rate"]), step=10.0, key=f"rate_{i}")
-if ic5.button("X", key=f"del_{i}") and len(st.session_state.inv_items) > 1:
-st.session_state.inv_items.pop(i)
-st.rerun()
-if st.button("+ Add Another Item"):
-st.session_state.inv_items.append({"desc": "", "hsn": "", "qty": 1.0, "rate": 0.0})
-st.rerun()
+    if "inv_items" not in st.session_state:
+        st.session_state.inv_items = [{"desc": "", "hsn": "", "qty": 1.0, "rate": 0.0}]
+    for i, item in enumerate(st.session_state.inv_items):
+        ic1, ic2, ic3, ic4, ic5 = st.columns([4, 1.5, 1.2, 1.5, 0.6])
+        item["desc"] = ic1.text_input(f"Description #{i+1}", value=item["desc"], key=f"desc_{i}")
+        item["hsn"] = ic2.text_input("HSN Code", value=item["hsn"], key=f"hsn_{i}")
+        item["qty"] = ic3.number_input("Qty.", min_value=0.0, value=float(item["qty"]), step=1.0, key=f"qty_{i}")
+        item["rate"] = ic4.number_input("Rate", min_value=0.0, value=float(item["rate"]), step=10.0, key=f"rate_{i}")
+        if ic5.button("X", key=f"del_{i}") and len(st.session_state.inv_items) > 1:
+            st.session_state.inv_items.pop(i)
+            st.rerun()
+    if st.button("+ Add Another Item"):
+        st.session_state.inv_items.append({"desc": "", "hsn": "", "qty": 1.0, "rate": 0.0})
+        st.rerun()
+
 with st.expander("4. Taxes & Other Charges", expanded=True):
-t1, t2, t3, t4, t5 = st.columns(5)
-sgst_rate = t1.number_input("SGST (%)", min_value=0.0, max_value=50.0, value=9.0, step=0.5)
-cgst_rate = t2.number_input("CGST (%)", min_value=0.0, max_value=50.0, value=9.0, step=0.5)
-igst_rate = t3.number_input("IGST (%)", min_value=0.0, max_value=50.0, value=0.0, step=0.5)
-other_charges = t4.number_input("Other Charges (Rs.)", min_value=0.0, value=0.0, step=10.0)
-reverse_charge = t5.selectbox("Reverse Charge", ["No", "Yes"])
-elec_ref = st.text_input("Electronics Reference No. (IRN / Ack No.)", value="")
+    t1, t2, t3, t4, t5 = st.columns(5)
+    sgst_rate = t1.number_input("SGST (%)", min_value=0.0, max_value=50.0, value=9.0, step=0.5)
+    cgst_rate = t2.number_input("CGST (%)", min_value=0.0, max_value=50.0, value=9.0, step=0.5)
+    igst_rate = t3.number_input("IGST (%)", min_value=0.0, max_value=50.0, value=0.0, step=0.5)
+    other_charges = t4.number_input("Other Charges (Rs.)", min_value=0.0, value=0.0, step=10.0)
+    reverse_charge = t5.selectbox("Reverse Charge", ["No", "Yes"])
+    elec_ref = st.text_input("Electronics Reference No. (IRN / Ack No.)", value="")
+
 valid_items = []
 subtotal = 0.0
 for it in st.session_state.inv_items:
-if it["desc"].strip() or it["rate"] > 0:
-amt = round(it["qty"] * it["rate"], 2)
-subtotal += amt
-valid_items.append({**it, "amount": amt})
+    if it["desc"].strip() or it["rate"] > 0:
+        amt = round(it["qty"] * it["rate"], 2)
+        subtotal += amt
+        valid_items.append({**it, "amount": amt})
+
 sgst_amt = round(subtotal * (sgst_rate / 100.0), 2)
 cgst_amt = round(subtotal * (cgst_rate / 100.0), 2)
 igst_amt = round(subtotal * (igst_rate / 100.0), 2)
 grand_total = round(subtotal + sgst_amt + cgst_amt + igst_amt + other_charges, 2)
+
 st.divider()
 m1, m2, m3 = st.columns(3)
 m1.metric("Taxable Value", f"Rs. {subtotal:,.2f}")
 m2.metric("Total GST", f"Rs. {(sgst_amt + cgst_amt + igst_amt):,.2f}")
 m3.metric("Grand Total", f"Rs. {grand_total:,.2f}")
+
 invoice_data = {
-"invoice_no": invoice_no,
-"invoice_date": invoice_date,
-"transport_name": transport_name,
-"vehicle_no": vehicle_no,
-"gr_no": gr_no,
-"transport_date": transport_date,
-"bill_name": bill_name,
-"bill_address": bill_address,
-"bill_state": bill_state,
-"bill_state_code": bill_state_code,
-"bill_gstin": bill_gstin,
-"ship_name": ship_name,
-"ship_address": ship_address,
-"ship_state": ship_state,
-"ship_state_code": ship_state_code,
-"ship_gstin": ship_gstin,
-"items": valid_items,
-"elec_ref": elec_ref,
-"subtotal": subtotal,
-"sgst_rate": sgst_rate,
-"sgst_amt": sgst_amt,
-"cgst_rate": cgst_rate,
-"cgst_amt": cgst_amt,
-"igst_rate": igst_rate,
-"igst_amt": igst_amt,
-"reverse_charge": reverse_charge,
-"other_charges": other_charges,
-"grand_total": grand_total,
+    "invoice_no": invoice_no, "invoice_date": invoice_date,
+    "transport_name": transport_name, "vehicle_no": vehicle_no,
+    "gr_no": gr_no, "transport_date": transport_date,
+    "bill_name": bill_name, "bill_address": bill_address,
+    "bill_state": bill_state, "bill_state_code": bill_state_code, "bill_gstin": bill_gstin,
+    "ship_name": ship_name, "ship_address": ship_address,
+    "ship_state": ship_state, "ship_state_code": ship_state_code, "ship_gstin": ship_gstin,
+    "items": valid_items, "elec_ref": elec_ref, "subtotal": subtotal,
+    "sgst_rate": sgst_rate, "sgst_amt": sgst_amt,
+    "cgst_rate": cgst_rate, "cgst_amt": cgst_amt,
+    "igst_rate": igst_rate, "igst_amt": igst_amt,
+    "reverse_charge": reverse_charge, "other_charges": other_charges,
+    "grand_total": grand_total,
 }
+
 pdf_bytes = generate_invoice_pdf(invoice_data)
-file_label = f"Tax_Invoice_{invoice_no.strip() or 'Blank'}.pdf"
-st.download_button(
-label="Download Tax Invoice PDF",
-data=pdf_bytes,
-file_name=file_label,
-mime="application/pdf",
-type="primary",
-)
+st.download_button("Download Tax Invoice PDF", data=pdf_bytes, file_name=f"Tax_Invoice_{invoice_no.strip() or 'Blank'}.pdf", mime="application/pdf", type="primary")
