@@ -271,11 +271,11 @@ def generate_invoice_pdf(data):
         ("Grand Total of Invoice", f"{data['grand_total']:,.2f}", True),
     ]
 
-     r_step = summary_h / len(tax_rows)
-     val_col_x = col_amt
-     c.line(val_col_x, y_curr, val_col_x, y_curr - summary_h)
+    r_step = summary_h / len(tax_rows)
+    val_col_x = col_amt
+    c.line(val_col_x, y_curr, val_col_x, y_curr - summary_h)
 
-     for i, (label, val_str, is_bold) in enumerate(tax_rows):
+    for i, (label, val_str, is_bold) in enumerate(tax_rows):
         ry_top = y_curr - (i * r_step)
         ry_bot = ry_top - r_step
         if i > 0:
