@@ -261,8 +261,7 @@ def generate_invoice_pdf(data):
     c.drawString(left + 72, row_words_y - 26, "Foundry Nagar, Agra")
     c.setFont("Helvetica-Bold", 8)
     c.drawString(left + 8, row_words_y - 40, "A/c. No. 10197087084   IFSC : SBIN0005717")
-
-   tax_rows = [
+    tax_rows = [
         ("Total Value of Supply of Goods Before GST", f"{data['subtotal']:,.2f}", False),
         (f"SGST @ {data['sgst_rate']:g}%", f"{data['sgst_amt']:,.2f}", False),
         (f"CGST @ {data['cgst_rate']:g}%", f"{data['cgst_amt']:,.2f}", False),
@@ -272,11 +271,11 @@ def generate_invoice_pdf(data):
         ("Grand Total of Invoice", f"{data['grand_total']:,.2f}", True),
     ]
 
-    r_step = summary_h / len(tax_rows)
-    val_col_x = col_amt
-    c.line(val_col_x, y_curr, val_col_x, y_curr - summary_h)
+     r_step = summary_h / len(tax_rows)
+     val_col_x = col_amt
+     c.line(val_col_x, y_curr, val_col_x, y_curr - summary_h)
 
-    for i, (label, val_str, is_bold) in enumerate(tax_rows):
+     for i, (label, val_str, is_bold) in enumerate(tax_rows):
         ry_top = y_curr - (i * r_step)
         ry_bot = ry_top - r_step
         if i > 0:
